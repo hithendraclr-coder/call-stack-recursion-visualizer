@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Call Stack &amp; Recursion Tree Visualizer</title>
+  <meta name="description" content="Zero-dependency, offline interactive Call Stack and Recursion Tree Visualizer with step-by-step push/pop animation, base case highlighting, Factorial, Fibonacci, Binary Search, and N-Queens presets, speed controls, and localStorage history." />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="app-header">
+    <div class="brand">
+      <div class="brand-logo" aria-hidden="true">f(n)</div>
+      <div>
+        <h1>Call Stack &amp; Recursion Tree Visualizer</h1>
+        <p class="subtitle">Step-by-step push/pop &bull; Base-case highlights &bull; 100% offline</p>
+      </div>
+    </div>
+    <div class="header-actions">
+      <button id="themeToggle" class="btn btn-ghost" title="Toggle Dark/Light Theme">
+        <span id="themeIcon">☀️</span> <span class="btn-label">Light</span>
+      </button>
+      <button id="exportSvgBtn" class="btn btn-ghost" title="Download Tree as SVG">
+        <span>⬇️</span> <span class="btn-label">SVG</span>
+      </button>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Controls Bar -->
+    <section class="card controls-card" aria-label="Algorithm & Playback Controls">
+      <div class="control-row">
+        <div class="control-group">
+          <label for="presetSelect">Preset:</label>
+          <select id="presetSelect" class="select-input">
+            <option value="factorial">Factorial (n!)</option>
+            <option value="fibonacci">Fibonacci (Tree)</option>
+            <option value="binarySearch">Binary Search Trace</option>
+            <option value="nQueens">N-Queens Backtracking</option>
+          </select>
+        </div>
+
+        <div class="control-group" id="paramNGroup">
+          <label for="paramN">n:</label>
+          <input type="number" id="paramN" class="num-input" min="1" max="6" value="4" />
+        </div>
+
+        <div class="control-group hidden" id="paramTargetGroup">
+          <label for="paramTarget">Target:</label>
+          <input type="number" id="paramTarget" class="num-input" value="23" />
+        </div>
+
+        <div class="control-group">
+          <label for="speedRange">Speed:</label>
+          <input type="range" id="speedRange" min="150" max="1400" step="50" value="650" />
+          <span id="speedLabel" class="mono-sm">650ms</span>
+        </div>
+      </div>
+
+      <div class="playback-row">
+        <button id="playBtn" class="btn btn-primary">▶ Play</button>
+        <button id="stepBackBtn" class="btn">⏮ Prev</button>
+        <button id="stepFwdBtn" class="btn">⏭ Step</button>
+        <button id="resetBtn" class="btn">↻ Reset</button>
+        <div class="step-counter" id="stepCounter">Step 0 / 0</div>
+      </div>
+    </section>
+
+    <!-- Status Banner -->
+    <section class="card status-card" aria-live="polite">
+      <div class="legend-row">
+        <span class="legend-item"><i class="dot dot-active"></i>Active Call</span>
+        <span class="legend-item"><i class="dot dot-base"></i>Base Case</span>
+        <span class="legend-item"><i class="dot dot-return"></i>Returned / Popped</span>
+        <span class="legend-item"><i class="dot dot-prune"></i>Backtrack / Pruned</span>
+      </div>
+      <div id="stepNarrative" class="narrative">Select a preset and click Play or Step to trace recursion.</div>
+    </section>
+
+    <!-- Main Split Workspace -->
+    <section class="workspace-grid">
+      <!-- Left: Recursion Tree SVG Canvas -->
+      <div class="card panel">
+        <div class="panel-header">
+          <h2>Recursion / Backtracking Tree</h2>
+          <span id="treeStats" class="badge">0 nodes</span>
+        </div>
+        <div class="canvas-wrap">
+          <svg id="treeSvg" viewBox="0 0 820 460" role="img" aria-label="Recursion tree visualization">
+            <g id="treeEdges"></g>
+            <g id="treeNodes"></g>
+          </svg>
+        </div>
+      </div>
+
+      <!-- Right: Call Stack + Code + Trace Log -->
+      <div class="right-column">
+        <div class="card panel stack-panel">
+          <div class="panel-header">
+            <h2>Call Stack (LIFO)</h2>
+            <span id="stackDepthBadge" class="badge">Depth: 0</span>
+          </div>
+          <div id="callStackList" class="stack-list">
+            <p class="empty-state">Stack is empty.</p>
+          </div>
+        </div>
+
+        <div class="card panel code-panel">
+          <div class="panel-header">
+            <h2>Algorithm Reference</h2>
+            <span id="codeTag" class="badge">JS Trace</span>
+          </div>
+          <pre class="code-block"><code id="codeReference"></code></pre>
+        </div>
+      </div>
+    </section>
+
+    <!-- Step Log -->
+    <section class="card log-card">
+      <div class="panel-header">
+        <h2>Execution Log</h2>
+        <button id="clearHistoryBtn" class="btn-mini">Clear Saved Runs</button>
+      </div>
+      <div id="logList" class="log-list"></div>
+      <div id="historyBar" class="history-bar"></div>
+    </section>
+  </main>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <footer class="app-footer">
+    <span>Call Stack &amp; Recursion Tree Visualizer &bull; Built with Vanilla HTML, CSS &amp; JavaScript</span>
+  </footer>
+
+  <script src="tracer.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
